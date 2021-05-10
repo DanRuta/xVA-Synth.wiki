@@ -6,6 +6,7 @@ This is a quick developer reference for how plugins work in xVASynth. Document s
 * Back-end Python plugins
 * Front-end JavaScript plugins
 * Event Reference
+* Custom Events
 
 
 ## Quick overview
@@ -17,6 +18,8 @@ Plugins for xVASynth can be written for either (or both) of these halves. Anythi
 The front-end also supports additional .css file(s).
 
 For whichever part of the program you wish to add a plugin to (front/back-end), the app will register your plugins, and will execute specific functions from the source files, at specific "event points". You just need to specify which function in which files should be executed in what event (in the `plugin.json` file, more on this later). You can also specify a setup function, which will only run once, whenever the plugin is first registered by the app.
+
+You can also specify a custom event, by adding hooks to, and calling a "custom-event" event (detailed below).
 
 ## Enabling plugins
 
@@ -40,6 +43,8 @@ This file is the manifest where your plugin's actions are defined, and bound to 
 ```
 {
     "plugin-name": "Test plugin",
+    "author": "DanRuta",
+    "nexus-link": null,
     "plugin-version": "1.0",
     "plugin-short-description": "A test plugin to develop the functionality",
     "min-app-version": "1.0.0",
@@ -59,6 +64,8 @@ The available keys are detailed in the table below:
 | Key  | Purpose  | Is required  | Data type  | Example |
 |---|---|---|---|---|
 | plugin-name | This is your plugin name. Make it short and sweet. | Yes | String | "Test plugin" |
+| author | Display credits | No, but recommended | String | "DanRuta" |
+| nexus-link | Compatibility with future plans for the app | No, but STRONGLY recommended, if you do publish it on the nexus | String | "https://www.nexusmods.com/skyrimspecialedition/mods/44184" |
 | plugin-version | This is a semantic versioning field to keep track of your plugin's version. This does not get used by the app (except for displaying in the plugins panel), and is just for your book-keeping.  | No, but STRONGLY recommended | String | "1.0" |
 | plugin-short-description | This is a SHORT description of your plugin, for making it easier for the user to know which plugin they are enabling/disabling in the panel. | No, but STRONGLY recommended | String | "A test plugin" |
 | min-app-version | Semantic versioning for a minimum required APP version. If a user is running an app version lower than this, the plugin cannot be enabled | No | String/null  | "1.0.0" |
@@ -93,7 +100,7 @@ To assign files and functions to events in the `back-end-hooks` object, you need
 }
 ```
 
-Each event has the same data structure, with a `pre` and `post` event. You can pick to write just one of them, or both. The `pre` event is kicked off before the reference event, and the `post` is kicked off afterwards.
+Each event has the same data structure, with a `pre` and `post` event. You can pick to write just one of them, or both. The `pre` event is kicked off before the reference event, and the `post` is kicked off afterwards. The only exception to this are custom events (see later down).
 
 As an example, for the `output-audio` event, you could include a `pre` event to carry out some changes to the temporary audio file first, before ffmpeg is used to apply the user's audio settings to the final audio file. You could then use a `post` event to run some further script AFTER ffmpeg has output the final audio (eg generating a .lip file).
 
@@ -102,7 +109,7 @@ You can use however many python files you wish, with as many functions reference
 
 ### Code structure
 
-Boilerplate code for integration is minimal. All you need to do in your python file is to call a `register_function` function with each of the functions you would like to hook to an event. The function names just have to match what you have specified in the `plugins.json` file. The following is a simple example of what a python file could look like:
+Boilerplate code for integration is minimal. All you need to do in your python file is write your functions. The function names just have to match what you have specified in the `plugins.json` file. The following is a simple example of what a python file could look like:
 
 ```
 # OPTIONAL
@@ -119,15 +126,13 @@ def do_something(data=None):
 def do_something_else(data=None):
     print("after the event")
 
-register_function(do_something)
-register_function(do_something_else)
 ```
 
 The `do_something` and `do_something_else` functions are what is referenced in that `plugin.json` example. The scripts, when initialised, have access to a global `setupData` object, containing data from the program. The available keys are `logger`, `appVersion`, `isDev`, and `isCPUonly`. The `isDev` boolean indicates whether the app is running in development mode (true if running the GitHub code, false if using a compiled build).
 
 ### Setup 
 
-If you need to execute some code once, to initialise the plugin, but NOT whenever the plugins are refreshed (happens every time the `Apply` button is clicked in the app, following any change to the plugins list), you can optionally register a function named `setup`. The `setup` function accepts a `data` object parameter, containing the same `logger`, `appVersion`, `isDev`, and `isCPUonly` keys as above. You do not need to include this function in `plugin.json`, but it is important that this function is named `setup`. The function needs to be registered as normal via the `register_function` function. As example:
+If you need to execute some code once, to initialise the plugin, but NOT whenever the plugins are refreshed (happens every time the `Apply` button is clicked in the app, following any change to the plugins list), you can optionally write a function named `setup`. The `setup` function accepts a `data` object parameter, containing the same `logger`, `appVersion`, `isDev`, and `isCPUonly` keys as above. You do not need to include this function in `plugin.json`, but it is important that this function is named `setup`. As example:
 
 ```
 # OPTIONAL
@@ -135,17 +140,37 @@ If you need to execute some code once, to initialise the plugin, but NOT wheneve
 def setup(data=None):
     logger.log(f'Setting up plugin. App version: {data["appVersion"]} | CPU only: {data["isCPUonly"]} | Development mode: {data["isDev"]}')
 # ========
-register_function(setup)
 ```
 
 
 ### Logger
 
-Plugins have access to the `server.log` logger. You should use this for debugging, if developing around a compiled version of xVASynth, rather than using the development files from the GitHub repo. All your messages are prepended by "[<your_plugin_id>]", to clarify for everyone where each message is coming from. Avoid spamming the log files, as that is detrimental to the user, if they need to debug anything using the log file.
+Plugins have access to the `server.log` logger. You should use this for debugging, if developing around a compiled version of xVASynth, rather than using the development files from the GitHub repo. All your messages are prepended by "[<your_plugin_id>]", to clarify to everyone where each message is coming from. Avoid spamming the log files, as that is detrimental to the user, if they need to debug anything using the log file.
 
 To log a message, you use `logger.log(message)`, with a single string parameter for the message to log. You can see the above example.
 
+### Imports in python files
 
+Module imports work as normal in the python files. However, there is a slight catch. To make sure the scoping works ok, you need to access imports globally, in your functions. For example, this is what you need to write, to use the `os` module in a function:
+
+```
+import os
+logger = setupData["logger"]
+
+def a_function(data=None):
+    global os, logger
+    logger.log(", ".join(os.listdir("./")))
+```
+
+To import a custom module (either your own files, or a library which you must place in your plugin's folder), you need to prepend the import path as follows (the example is for a plugin with the plugin id = `test_plugin`, and a secondary file called `second_file.py`, in which there is a function called `doImportableFunction`):
+
+```
+from plugins.test_plugin.second_file import doImportableFunction
+
+def a_function(data=None):
+    global doImportableFunction
+    doImportableFunction()
+```
 
 ## Front-end JavaScript plugins
 
@@ -223,3 +248,31 @@ This is a reference for the back-end and front-end events. The list will likely 
 | keep-sample | 1.4.0+ | Pre | When the user clicks the `Keep Sample` button, regardless of ffmpeg use. | {"from": String, "to": String, "game": String, "voiceId": String, "voiceName": String, "inputSequence": String, "letters": [String], "pitch": [float], "durations": [float], "vocoder": String,     "audio_options": {"hz": String, "padStart": int, "padEnd": int, "bit_depth": String, "amplitude": float}} |
 | keep-sample | 1.4.0+ | Post | When the user clicks the `Keep Sample` button, regardless of ffmpeg use. After the audio has been output, unless there was an error. | {"from": String, "to": String, "game": String, "voiceId": String, "voiceName": String, "inputSequence": String, "letters": [String], "pitch": [float], "durations": [float], "vocoder": String,     "audio_options": {"hz": String, "padStart": int, "padEnd": int, "bit_depth": String, "amplitude": float}} |
 
+## Custom events
+
+You can additionally call a custom python event from a front-end plugin. For example, in the front-end plugin, you may add a button which you'd like to link to some python code. Instead of hooking a function on a pre-defined event, you can call a separate event, which will only be active for your own plugin (other plugins can also add python hooks for custom events, but they will not be called).
+
+Check the example plugin for a complete set-up for what custom events look like. Briefly however, you need to use the following in your front-end code to call the custom event, and you MUST add your plugin id to the data body:
+
+```
+fetch(`http://localhost:8008/customEvent`, {
+    method: "Post",
+    body: JSON.stringify({
+        pluginId: "plugin_id",  // The plugin id here is required
+        data1: "some data",
+        data2: "some more data",
+        // ....
+    })
+})
+```
+
+Your `plugin.json` file needs to contain the following:
+
+```
+"back-end-hooks": {
+    "custom-event": {
+        "file": "main.py",
+        "function": "custom_event_fn"
+    }
+}
+```
