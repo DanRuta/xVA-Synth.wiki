@@ -23,7 +23,7 @@ You can also specify a custom event, by adding hooks to, and calling a "custom-e
 
 ## Enabling plugins
 
-Plugins are installed in the <.exe location>/resources/app/plugins/<plugin-id> folder. Try to come up with a short id for your plugin, which you don't think will easily conflict with plugins other people will make. Name the ID using alphanumerical and dash characters, without spaces, to make things easy.  
+Plugins are installed in the <.exe location>/resources/app/plugins/<plugin-id> folder. Try to come up with a short id for your plugin, which you don't think will easily conflict with plugins other people will make. Name the ID using alphanumerical and underscore characters, without spaces, to make things easy.  
 
 Plugins detected by the app are listed in the plugins menu (opened from the puzzle piece icon in the top right of the app). 
 
@@ -244,7 +244,7 @@ This is a reference for the back-end and front-end events. The list will likely 
 | Event Name | App version | Pre/Post | Description | Data |
 |---|---|---|---|---|
 | start | 1.4.0+ | Pre | This is kicked off as soon as the app is starting up, before anything happens. | None |
-| start | 1.4.0+ | Ppost | This is kicked off as soon as the app is done starting up, after the FastPitch/WaveGlow/server loading modals are gone. | None |
+| start | 1.4.0+ | Post | This is kicked off as soon as the app is done starting up, after the FastPitch/WaveGlow/server loading modals are gone. | None |
 | keep-sample | 1.4.0+ | Pre | When the user clicks the `Keep Sample` button, regardless of ffmpeg use. | {"from": String, "to": String, "game": String, "voiceId": String, "voiceName": String, "inputSequence": String, "letters": [String], "pitch": [float], "durations": [float], "vocoder": String,     "audio_options": {"hz": String, "padStart": int, "padEnd": int, "bit_depth": String, "amplitude": float}} |
 | keep-sample | 1.4.0+ | Post | When the user clicks the `Keep Sample` button, regardless of ffmpeg use. After the audio has been output, unless there was an error. | {"from": String, "to": String, "game": String, "voiceId": String, "voiceName": String, "inputSequence": String, "letters": [String], "pitch": [float], "durations": [float], "vocoder": String,     "audio_options": {"hz": String, "padStart": int, "padEnd": int, "bit_depth": String, "amplitude": float}} |
 
