@@ -142,6 +142,17 @@ def setup(data=None):
 # ========
 ```
 
+### Teardown
+
+If you need to run a function when the app is being disabled, you can write a `teardown` function, similar to the `setup` function. This again does not need to be specified in the `plugin.json` file, but you must name the function `teardown`. This should be useful for any cleaning up you may want to do, or if you need to revert any changes to the app you have made, if any. This function receives the same parameters as the `setup` function: `logger`, `appVersion`, `isDev`, and `isCPUonly`
+
+```
+# OPTIONAL
+# ========
+def teardown(data=None):
+    logger.log(f'Uninstalling plugin. Cleaning up. {data["appVersion"]} | CPU only: {data["isCPUonly"]} | Development mode: {data["isDev"]}')
+# ========
+```
 
 ### Logger
 
@@ -210,6 +221,20 @@ const setup = () => {
 exports.setup = setup
 ```
 
+### Teardown
+
+There is an optional `teardown` function in front-end plugin code, similar to the back-end code. As before, this optional function runs once, when the plugin is uninstalled, and should be used for any cleaning up. It is especially useful on the front-end, as you may need to use it to undo any UI changes made in the plugin. This function does not need to be defined in the `plugin.json` file, but must be named `teardown`.
+
+```
+// Optional
+// =======
+const teardown = () => {
+    window.appLogger.log(`Uninstalling plugin. App version: ${window.appVersion}`)
+    console.log("teardown")
+}
+// =======
+exports.teardown = teardown
+```
 
 ### Logger
 
