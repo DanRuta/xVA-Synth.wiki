@@ -183,6 +183,18 @@ def a_function(data=None):
     doImportableFunction()
 ```
 
+**Important:**
+
+In compiled releases of the app, the app files have "resources/app" prepended to their path. In order for these imports to work in the release, you need the following code added to your script before the imports:
+```
+isDev = setupData["isDev"]
+
+if not isDev:
+    import sys
+    sys.path.append("./resources/app")
+```
+
+
 ## Front-end JavaScript plugins
 
 Similar to the `back-end-hooks` object, the `front-end-hooks` object contains a number of events, with a `pre` and/or `post` sub-event, each of these containing the function name and its file. The events will be different, but everything else is the same, other than having to use JavaScript files, instead of Python (you can still include however many files you wish, with whatever name(s), with however many functions in each file as you wish).
