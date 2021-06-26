@@ -273,6 +273,8 @@ This is a reference for the back-end and front-end events. The list will likely 
 | synth-line | 1.4.0+ | Post | After a line is synthesized | {"sequence": String, "pitch": [float], "duration": [float], "pace": int, "outfile": String, "vocoder": String} |
 | output-audio | 1.4.0+ | Pre | When the `Keep Sample` button is clicked, if using ffmpeg. Before the final audio has been output via ffmpeg. | {"input_path": String, "output_path": String, "game": String, "voiceId": String, "voiceName": String, "inputSequence": String, "letters": [String], "pitch": [float], "durations": [float], "vocoder": String,     "audio_options": {"hz": String, "padStart": int, "padEnd": int, "bit_depth": String, "amplitude": float}} |
 | output-audio | 1.4.0+ | Pre | When the `Keep Sample` button is clicked, if using ffmpeg. AFTER the final audio has been output via ffmpeg. | {"input_path": String, "output_path": String, "game": String, "voiceId": String, "voiceName": String, "inputSequence": String, "letters": [String], "pitch": [float], "durations": [float], "vocoder": String,     "audio_options": {"hz": String, "padStart": int, "padEnd": int, "bit_depth": String, "amplitude": float}} |
+| batch-synth-line | 1.4.1+ | Pre | Before a line is synthesized via batch mode | {"speaker_i": int, "vocoder": String, "linesBatch": [ [ Strings ] ], "batchSize": int, "defaultOutFolder": String} |
+| batch-synth-line | 1.4.1+ | Post | After a line is synthesized via batch mode | {"speaker_i": int, "vocoder": String, "linesBatch": [ [ Strings ] ], "batchSize": int, "defaultOutFolder": String} |
 
 [output-audio] The "pitch" and "durations" arrays are empty on the first user generation, as the editor is empty at that point.
 
