@@ -1,3 +1,5 @@
+This wiki has been updated for v1.4.3. An update for v2.x will come very soon. Contact me if you see this meanwhile and have any questions. (most details are the same, v2 just has some additional new events and features)
+
 This is a quick developer reference for how plugins work in xVASynth. Document structure:
 
 * Brief intro/overview
